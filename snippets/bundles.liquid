@@ -1,0 +1,68 @@
+<div class="ct_bundle_products">
+  <div class="flex row">
+    {% assign bundle_keys = "bundle_1,bundle_2,bundle_3,bundle_4" | split: "," %}
+
+    {% for key in bundle_keys %}
+      {% assign collection_handle = product.metafields.custom[key].value %}
+      {% if collection_handle != blank %}
+          <div class="column_ct_6">
+            <label for="product-{{ forloop.index }}">
+              <span>Item {{ forloop.index }}</span>
+            </label>
+            <select id="product-{{ forloop.index }}" class="select_box">
+              {% for product in collection_handle.products %}
+                <option 
+                  value="{{ product.selected_or_first_available_variant.id }}" 
+                  data-image="{{ product.featured_image | img_url: '300x' }}">
+                  {{ product.title }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<button id="add-bundle-to-cart" class="btn">Add Bundle to Cart</button>
+
+
+<script>
+$(document).ready(function() {
+  $('#add-bundle-to-cart').click(function() {
+    let items = [];
+
+    // Loop through all select elements
+    $('.select_box').each(function() {
+      let variantId = $(this).val();
+      if (variantId) {
+        items.push({
+          id: variantId,
+          quantity: 1 // You can make this dynamic if needed
+        });
+      }
+    });
+
+    if (items.length > 0) {
+      // Add all items to the cart using Shopify AJAX API
+      $.ajax({
+        type: 'POST',
+        url: '/cart/add.js',
+        data: { items: items },
+        dataType: 'json',
+        success: function() {
+          {% comment %} alert('All products added to cart!'); {% endcomment %}
+          // Optionally redirect to cart page
+          window.location.href = '/cart';
+        },
+        error: function(err) {
+          console.error('Error adding to cart:', err);
+        }
+      });
+    } else {
+      alert('Please select at least one product.');
+    }
+  });
+});
+
+</script>
